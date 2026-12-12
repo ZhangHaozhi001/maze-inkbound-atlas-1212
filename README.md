@@ -11,7 +11,8 @@ You are the last cartographer of the Gilded Dark. Your lantern charts
 each maze as you walk: the parchment map in the sidebar inks in where
 you have been, and stays blank where you have not. Gather every ember
 key to unbar the gate, spend flares to flood the dark with light,
-leave chalk marks at the junctions you fear, and mind the shades —
+leave chalk marks at the junctions you fear, gather ember motes
+that shave two seconds off the clock, and mind the shades —
 one touch unmakes your route and sends you back to the start with
 ten seconds added to the clock. Every run is timed and step-counted
 against par, and rated one to three stars.

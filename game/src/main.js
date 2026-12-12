@@ -8,6 +8,7 @@ import { DIRS, canWalk, findPath, openNeighbours } from "./maze.js";
 import {
   createRun, refreshVisibility, gateUnlocked, chartedShare,
   runSeconds, starRating, setMessage, MAX_CHALK, SHADE_PENALTY_SECONDS,
+  MOTE_BONUS_SECONDS,
 } from "./state.js";
 import { drawBoard, boardGeometry } from "./render.js";
 import { drawMinimap } from "./minimap.js";
@@ -265,6 +266,14 @@ function enterCell(x, y) {
       setMessage(run, `Ember key ${run.keysHeld} of ${run.keys.length}`, clock(), 2.2);
     }
   }
+  const mote = (run.motes || []).find((m) => !m.taken && m.x === x && m.y === y);
+  if (mote) {
+    mote.taken = true;
+    run.motesHeld++;
+    run.bonus += MOTE_BONUS_SECONDS;
+    playKey();
+    setMessage(run, `Ember mote — ${MOTE_BONUS_SECONDS}s off the clock (${run.motesHeld}/${run.motes.length})`, clock(), 1.6);
+  }
   if (x === run.gate.x && y === run.gate.y) {
     if (gateUnlocked(run)) {
       run.finished = true;
@@ -389,6 +398,7 @@ function syncHud() {
   el("inv-flares").innerHTML = Array.from({ length: run.level.flares }, (_, i) =>
     `<span class="${i < run.flaresLeft ? "flare-on" : "flare-off"}">✦</span>`).join("");
   el("inv-chalk").textContent = `${run.chalk.length} / ${MAX_CHALK}`;
+  el("inv-motes").textContent = `${run.motesHeld || 0} / ${(run.motes || []).length} · -${MOTE_BONUS_SECONDS}s each`;
   const left = run.keys.length - run.keysHeld;
   el("objective").textContent = gateUnlocked(run)
     ? "The gate stands open — follow the gold star."
@@ -461,8 +471,10 @@ function stageRun(levelIndex, fraction) {
 
 function stageShot() {
   if (SHOT === "cover") {
-    stageRun(2, Number(params.get("frac") || 0.75));
+    stageRun(2, Number(params.get("frac") || 0.85));
     run.flaresLeft = 2;
+    run.flareUntil = clock() + 999;
+    refreshVisibility(run, clock());
     const left = run.keys.length - run.keysHeld;
     setMessage(run, left > 0
       ? `${left} ember key${left === 1 ? "" : "s"} to go — the gate is waking`
@@ -471,11 +483,11 @@ function stageShot() {
     stageRun(0, 0.3);
     showTitle();
   } else if (SHOT === "deep") {
-    stageRun(4, 0.46);
+    stageRun(3, 0.55);
     run.flaresLeft = 3;
     run.flareUntil = clock() + 999;
     refreshVisibility(run, clock());
-    setMessage(run, "Flare lit — the Gilded Dark gives up its chart", clock(), 999);
+    setMessage(run, "Flare lit — Tideglass Deep gives up its chart", clock(), 999);
   } else if (SHOT === "win") {
     stageRun(1, 1);
     run.player.x = run.gate.x;

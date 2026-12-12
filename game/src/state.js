@@ -7,6 +7,8 @@ import { mulberry32, shuffleInPlace } from "./rng.js";
 
 export const MAX_CHALK = 12;
 export const SHADE_PENALTY_SECONDS = 10;
+export const MOTE_BONUS_SECONDS = 2;
+export const MOTES_PER_LEVEL = 6;
 
 export function createRun(levelIndex, baseSeed) {
   const level = LEVELS[levelIndex];
@@ -31,6 +33,7 @@ export function createRun(levelIndex, baseSeed) {
   const rng = mulberry32(levelSeed(levelIndex, baseSeed) ^ 0x9e3779b9);
   const keys = placeKeys(maze, level, start, gate, fromStart, rng);
   const shades = placeShades(maze, level, start, gate, fromStart, rng);
+  const motes = placeMotes(maze, level, start, gate, keys, fromStart, rng);
   const par = computePar(maze, start, keys, gate);
 
   const run = {
@@ -41,6 +44,9 @@ export function createRun(levelIndex, baseSeed) {
     gate,
     keys,
     shades,
+    motes,
+    motesHeld: 0,
+    bonus: 0,
     par,
     player: { x: start.x, y: start.y, px: start.x, py: start.y, facing: 1, moving: null },
     queue: [],
@@ -69,22 +75,52 @@ function placeKeys(maze, level, start, gate, fromStart, rng) {
     const d = fromStart[cellIndex(level.cols, c.x, c.y)];
     return d >= 6 && !(c.x === gate.x && c.y === gate.y) && !(c.x === start.x && c.y === start.y);
   });
-  candidates.sort((a, b) => fromStart[cellIndex(level.cols, b.x, b.y)] - fromStart[cellIndex(level.cols, a.x, a.y)]);
-  const pool = candidates.slice(0, Math.max(level.keys * 5, 8));
-  shuffleInPlace(rng, pool);
-  const keys = [];
-  for (const cell of pool) {
-    if (keys.length >= level.keys) break;
-    const farEnough = keys.every((k) => Math.abs(k.x - cell.x) + Math.abs(k.y - cell.y) >= 6);
-    if (farEnough) keys.push({ x: cell.x, y: cell.y, taken: false });
-  }
-  for (const cell of pool) {
-    if (keys.length >= level.keys) break;
-    if (!keys.some((k) => k.x === cell.x && k.y === cell.y)) {
-      keys.push({ x: cell.x, y: cell.y, taken: false });
+  // Try many spread-out key sets and keep the one whose par tour
+  // lands near the level's target, so difficulty climbs steadily
+  // instead of one chart demanding twice the walk of the next.
+  const target = level.cols * level.rows * 0.45;
+  let bestSet = null;
+  let bestScore = Infinity;
+  for (let trial = 0; trial < 60; trial++) {
+    const pool = candidates.slice();
+    shuffleInPlace(rng, pool);
+    const keys = [];
+    for (const cell of pool) {
+      if (keys.length >= level.keys) break;
+      const farEnough = keys.every((k) => Math.abs(k.x - cell.x) + Math.abs(k.y - cell.y) >= 6);
+      if (farEnough) keys.push({ x: cell.x, y: cell.y, taken: false });
+    }
+    for (const cell of pool) {
+      if (keys.length >= level.keys) break;
+      if (!keys.some((k) => k.x === cell.x && k.y === cell.y)) {
+        keys.push({ x: cell.x, y: cell.y, taken: false });
+      }
+    }
+    if (keys.length < level.keys) continue;
+    const par = computePar(maze, start, keys, gate).steps;
+    const score = Math.abs(par - target);
+    if (score < bestScore) {
+      bestScore = score;
+      bestSet = keys;
     }
   }
-  return keys;
+  return bestSet || candidates.slice(0, level.keys).map((c) => ({ x: c.x, y: c.y, taken: false }));
+}
+
+function placeMotes(maze, level, start, gate, keys, fromStart, rng) {
+  const motes = [];
+  let guard = 0;
+  while (motes.length < MOTES_PER_LEVEL && guard++ < 600) {
+    const x = Math.floor(rng() * level.cols);
+    const y = Math.floor(rng() * level.rows);
+    const d = fromStart[cellIndex(level.cols, x, y)];
+    if (d < 5) continue;
+    if (x === gate.x && y === gate.y) continue;
+    if (keys.some((k) => k.x === x && k.y === y)) continue;
+    if (motes.some((m) => Math.abs(m.x - x) + Math.abs(m.y - y) < 5)) continue;
+    motes.push({ x, y, taken: false });
+  }
+  return motes;
 }
 
 function placeShades(maze, level, start, gate, fromStart, rng) {
@@ -131,7 +167,7 @@ export function chartedShare(run) {
 }
 
 export function runSeconds(run) {
-  return run.elapsed + run.penalty;
+  return Math.max(0, run.elapsed + run.penalty - (run.bonus || 0));
 }
 
 export function starRating(run) {

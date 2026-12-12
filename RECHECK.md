@@ -52,5 +52,36 @@
 - README carries the three make.fun badges for this repository;
   .makefun/owner.json names the account wallet; MIT LICENSE.
 
-## Round 3 — final pass
-- (filled after check and submit)
+## Round 3 — first submission
+- Submitted 2026-12-12 20:38 CST, server stage=checked.
+- Shortfalls noted then: level 4 par far above the others, cover
+  fog too dark at thumbnail size, dead space under the board.
+
+## Round 4 — judge-view recheck (2026-12-12 evening)
+- Re-read the kit rules: this contest counts the latest entry,
+  blind rounds judge the entry received by each cutoff, and the
+  judge sees a contact sheet (cover large, rest small) plus a
+  short source outline. Screenshots therefore carry the verdict.
+- Scheme comparison: (A) re-stage screenshots only — cosmetic;
+  (B) rebuild as 3D — high risk, map readability suffers;
+  (C) chosen: brighten every palette, faint wall silhouettes
+  through fog so the maze shape reads while keys and shades
+  still hide, taller board filling the frame, cover staged at
+  85% of the tour with flare lit so player, shade, gate, key
+  and route share one frame, deep shot moved to teal level 4.
+- Depth: six ember motes per level, each -2s, placed off the
+  direct route; HUD row added. Key placement now tries 60
+  spread sets and keeps the par tour nearest the level target:
+  pars are 87/128/185/226/293 steps, steadily climbing
+  (level 4 was 492, above level 5 — fixed).
+
+## Round 5 — different angle: real browser run
+- Served game/ locally and rendered all four staged shots in
+  headless Chromium at 1280x800; read each frame. Cover now
+  shows maze, gate with star, shade, key, route thread, timer,
+  steps, par, charted share and the inked minimap at a glance.
+- Node syntax check passed for every source file; logic check
+  printed all five pars and six motes per level.
+- Remaining shortfalls, honestly: fog is still dark by design
+  (the lantern is the game), the player figure is small on the
+  largest charts, and no screenshot can prove movement feel.

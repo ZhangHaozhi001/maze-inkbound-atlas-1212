@@ -19,13 +19,14 @@ export function drawBoard(ctx, canvas, run, now) {
   const geo = boardGeometry(run, canvas);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const backdrop = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, 80, canvas.width / 2, canvas.height / 2, 620);
-  backdrop.addColorStop(0, "#241a0e");
-  backdrop.addColorStop(1, "#0d0905");
+  backdrop.addColorStop(0, "#3a2a16");
+  backdrop.addColorStop(1, "#1a1208");
   ctx.fillStyle = backdrop;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   drawFloors(ctx, run, geo, now);
   drawGate(ctx, run, geo, now);
   drawKeys(ctx, run, geo, now);
+  drawMotes(ctx, run, geo, now);
   drawChalk(ctx, run, geo);
   drawWalls(ctx, run, geo);
   drawShades(ctx, run, geo, now);
@@ -68,7 +69,7 @@ function drawFloors(ctx, run, geo, now) {
       ctx.fillStyle = "rgba(255,196,110,0.10)";
       ctx.fillRect(r.x, r.y, r.s + 1, r.s + 1);
       if (!run.visible[i]) {
-        ctx.fillStyle = "rgba(4,3,8,0.30)";
+        ctx.fillStyle = "rgba(4,3,8,0.13)";
         ctx.fillRect(r.x, r.y, r.s + 1, r.s + 1);
       }
     }
@@ -94,7 +95,7 @@ function drawWalls(ctx, run, geo) {
       if (!run.explored[i]) continue;
       const w = run.maze.walls[i];
       const r = cellRect(geo, x, y);
-      const dim = run.visible[i] ? 1 : 0.55;
+      const dim = run.visible[i] ? 1 : 0.82;
       const segments = [];
       if (w & 1) segments.push([r.x, r.y, r.x + r.s, r.y]);
       if (w & 8) segments.push([r.x, r.y, r.x, r.y + r.s]);
@@ -359,6 +360,7 @@ function drawFog(ctx, run, geo, now) {
       const r = cellRect(geo, x, y);
       ctx.fillStyle = pal.fog;
       ctx.fillRect(r.x - 1, r.y - 1, r.s + 2, r.s + 2);
+      drawFogSilhouette(ctx, run, geo, x, y);
       ctx.fillStyle = "rgba(214,186,140,0.055)";
       ctx.fillRect(r.x + 1, r.y + 1, r.s - 2, r.s - 2);
       ctx.fillStyle = "rgba(214,186,140,0.10)";
@@ -379,6 +381,58 @@ function drawFog(ctx, run, geo, now) {
   }
 }
 
+
+// Unexplored cells keep a whisper of their walls, like a chart
+// remembered from a story: the maze shape reads, but keys, shades
+// and the true route still wait for lantern light.
+function drawFogSilhouette(ctx, run, geo, x, y) {
+  const pal = run.level.palette;
+  const w = run.maze.walls[cellIndex(run.maze.cols, x, y)];
+  const r = cellRect(geo, x, y);
+  ctx.save();
+  ctx.strokeStyle = pal.wallTop;
+  ctx.globalAlpha = 0.30;
+  ctx.lineWidth = Math.max(2, geo.cell * 0.14);
+  ctx.lineCap = "round";
+  const segments = [];
+  if (w & 1) segments.push([r.x, r.y, r.x + r.s, r.y]);
+  if (w & 8) segments.push([r.x, r.y, r.x, r.y + r.s]);
+  if (y === run.maze.rows - 1 && (w & 4)) segments.push([r.x, r.y + r.s, r.x + r.s, r.y + r.s]);
+  if (x === run.maze.cols - 1 && (w & 2)) segments.push([r.x + r.s, r.y, r.x + r.s, r.y + r.s]);
+  for (const [x1, y1, x2, y2] of segments) {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// Ember motes: small sparks worth two seconds each, placed off the
+// direct route so a detour can pay for itself against par.
+function drawMotes(ctx, run, geo, now) {
+  for (const mote of run.motes || []) {
+    if (mote.taken) continue;
+    const i = cellIndex(run.maze.cols, mote.x, mote.y);
+    if (!run.explored[i]) continue;
+    const r = cellRect(geo, mote.x, mote.y);
+    const cx = r.x + r.s / 2;
+    const cy = r.y + r.s / 2 + Math.sin(now * 3.4 + mote.x * 1.7 + mote.y) * r.s * 0.07;
+    ctx.save();
+    ctx.fillStyle = "#ffd76a";
+    ctx.shadowColor = "#ff9a2e";
+    ctx.shadowBlur = r.s * 0.55;
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(2.4, r.s * 0.11), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,246,214,0.95)";
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(1.2, r.s * 0.05), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
 function drawLanternGlow(ctx, run, geo, now) {
   const pal = run.level.palette;
   const cx = geo.ox + (run.player.px + 0.5) * geo.cell;
@@ -395,7 +449,7 @@ function drawLanternGlow(ctx, run, geo, now) {
   // Darkness pressing in beyond the lantern.
   const dark = ctx.createRadialGradient(cx, cy, radius * 0.72, cx, cy, radius * 1.45);
   dark.addColorStop(0, "rgba(2,2,6,0)");
-  dark.addColorStop(1, "rgba(2,2,6,0.36)");
+  dark.addColorStop(1, "rgba(2,2,6,0.16)");
   ctx.fillStyle = dark;
   ctx.fillRect(geo.ox - 24, geo.oy - 24, geo.width + 48, geo.height + 48);
 }

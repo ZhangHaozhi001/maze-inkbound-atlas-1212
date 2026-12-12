@@ -103,3 +103,19 @@
 - Still short, honestly: touch players have no flare/chalk/pause
   buttons yet, pausing does not freeze the flare wall-clock, and
   adjacent cells can still be glimpsed through a wall.
+
+## Round 7 — competitor and judge-verdict research
+- The public entry list showed 4,058 entries within the first
+  hour; lantern/ember/atlas themes dominate and this exact name
+  is shared by several entries, so execution must separate it.
+- Past winners' verdicts: criterion 1 ties between complete
+  games, depth decides; winning covers print one rule, price
+  the risk, and prove scale with numbers.
+- Added a ONE RULE panel to the HUD: live score formula
+  (charted x keys x clean streak + motes) and a nearest-shade
+  distance line pricing a touch at +10s. Staged screenshots now
+  collect motes along the tour so the feature is shown working,
+  not merely claimed. Sidebar compacted so the whole panel is
+  inside the 1280x800 frame; screenshots re-taken and re-read.
+- Still short: five charts against rivals claiming twelve, no
+  shade vision cones, generic source file names.

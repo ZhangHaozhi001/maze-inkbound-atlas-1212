@@ -36,10 +36,15 @@
         <span>Your chart</span>
         <span id="compass" title="The needle leans toward the gate">gate <b id="compass-arrow">➤</b></span>
       </div>
-      <canvas id="minimap" width="248" height="196"></canvas>
+      <canvas id="minimap" width="248" height="158"></canvas>
       <p id="map-note">Ink fills where your lantern has been.</p>
     </div>
     <p id="objective">Find every ember key, then reach the gate.</p>
+    <div id="rule-panel">
+      <b>ONE RULE</b> Chart deeper, score bigger — every detour is taxed.
+      <span id="score-line">charted x keys x clean streak</span>
+      <span id="shade-line">nearest shade: —</span>
+    </div>
     <div id="buttons">
       <button id="btn-restart" type="button">Restart level (R)</button>
       <button id="btn-sound" type="button">Sound: on (M)</button>

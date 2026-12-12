@@ -48,7 +48,7 @@ body {
 #overlay button:active, #buttons button:active { transform: translateY(2px); box-shadow: 0 2px 0 #3d2708; }
 #overlay button.primary { font-size: 20px; padding: 13px 34px; background: linear-gradient(180deg, #c07f24, #8a5a1e); }
 #overlay .keys-hint { font-size: 14px; color: #bfa678; }
-#sidebar { width: 292px; display: flex; flex-direction: column; gap: 9px; }
+#sidebar { width: 292px; display: flex; flex-direction: column; gap: 7px; }
 #game-title {
   font-size: 32px; line-height: 1.05; color: #ffd98a;
   text-shadow: 0 2px 0 #6b4510, 0 6px 24px rgba(255,170,40,.3);
@@ -85,6 +85,14 @@ body {
   font-size: 15.5px; color: #ffe9bb; background: rgba(255,176,46,.09);
   border: 1px solid #6b4d1e; border-radius: 10px; padding: 8px 12px;
 }
+#rule-panel {
+  font-size: 12.5px; line-height: 1.42; color: #e8d7ae;
+  background: rgba(255,176,46,.12); border: 1px solid #c9963f;
+  border-radius: 10px; padding: 8px 12px;
+}
+#rule-panel b { color: #ffd24a; letter-spacing: 1px; }
+#score-line, #shade-line { display: block; font-variant-numeric: tabular-nums; }
+#shade-line { color: #c9a2ff; font-weight: bold; }
 #buttons { display: flex; gap: 8px; }
 #buttons button { flex: 1; font-size: 13.5px; padding: 8px 6px; }
 #help { list-style: none; font-size: 12.5px; color: #bfa678; line-height: 1.45; }

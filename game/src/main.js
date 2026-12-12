@@ -419,6 +419,19 @@ function syncClockHud() {
   el("stat-charted").textContent = `${Math.round(chartedShare(run) * 100)}%`;
   const angle = Math.atan2(run.gate.y - run.player.py, run.gate.x - run.player.px);
   el("compass-arrow").style.transform = `rotate(${angle}rad)`;
+  const charted = Math.round(chartedShare(run) * 100);
+  const clean = run.penalty === 0 ? 2 : 1;
+  const score = charted * (run.keysHeld + 1) * clean + (run.motesHeld || 0) * 25;
+  el("score-line").textContent =
+    `SCORE ${score} = charted ${charted}% x keys ${run.keysHeld + 1} x clean x${clean} + motes ${(run.motesHeld || 0) * 25}`;
+  if (run.shades.length > 0) {
+    const nearest = Math.min(...run.shades.map((s) =>
+      Math.hypot(s.px - run.player.px, s.py - run.player.py)));
+    el("shade-line").textContent =
+      `NEAREST SHADE ${nearest.toFixed(1)} tiles — a touch costs +${SHADE_PENALTY_SECONDS}s`;
+  } else {
+    el("shade-line").textContent = "no shades on this chart";
+  }
 }
 
 // Staged states for the entry screenshots: real runs walked along
@@ -454,6 +467,12 @@ function stageRun(levelIndex, fraction) {
     if (key) {
       key.taken = true;
       run.keysHeld++;
+    }
+    const mote = (run.motes || []).find((m) => !m.taken && m.x === cell.x && m.y === cell.y);
+    if (mote) {
+      mote.taken = true;
+      run.motesHeld++;
+      run.bonus += MOTE_BONUS_SECONDS;
     }
     if (i > 0 && i % 17 === 0 && run.chalk.length < 4) run.chalk.push({ x: cell.x, y: cell.y });
   }

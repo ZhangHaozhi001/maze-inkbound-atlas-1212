@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inkbound Atlas — a lantern maze</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <section id="board-wrap">
+    <canvas id="board" width="760" height="600"></canvas>
+    <div id="overlay"></div>
+  </section>
+  <aside id="sidebar">
+    <h1 id="game-title">Inkbound Atlas</h1>
+    <p id="tagline">Chart the dark. Earn the gate.</p>
+    <div id="level-line">
+      <span id="level-name">Level 1 · Mossgate</span>
+      <span id="level-pips"></span>
+    </div>
+    <div id="stats">
+      <div class="stat"><label>Time</label><strong id="stat-time">0:00.0</strong></div>
+      <div class="stat"><label>Steps</label><strong id="stat-steps">0</strong></div>
+      <div class="stat"><label>Par</label><strong id="stat-par">—</strong></div>
+      <div class="stat"><label>Charted</label><strong id="stat-charted">0%</strong></div>
+    </div>
+    <div id="inventory">
+      <div class="inv-row"><span class="inv-label">Ember keys</span><span id="inv-keys"></span></div>
+      <div class="inv-row"><span class="inv-label">Flares (F)</span><span id="inv-flares"></span></div>
+      <div class="inv-row"><span class="inv-label">Chalk marks (Q)</span><span id="inv-chalk">0 / 12</span></div>
+    </div>
+    <div id="map-frame">
+      <div id="map-head">
+        <span>Your chart</span>
+        <span id="compass" title="The needle leans toward the gate">gate <b id="compass-arrow">➤</b></span>
+      </div>
+      <canvas id="minimap" width="248" height="196"></canvas>
+      <p id="map-note">Ink fills where your lantern has been.</p>
+    </div>
+    <p id="objective">Find every ember key, then reach the gate.</p>
+    <div id="buttons">
+      <button id="btn-restart" type="button">Restart level (R)</button>
+      <button id="btn-sound" type="button">Sound: on (M)</button>
+    </div>
+    <ul id="help">
+      <li><b>WASD / arrows</b> — walk the corridors</li>
+      <li><b>Click a tile</b> — chart a path and follow it</li>
+      <li><b>F</b> flare · <b>Q</b> chalk · <b>P</b> pause</li>
+      <li>Shades send you back to the start, +10s.</li>
+    </ul>
+  </aside>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

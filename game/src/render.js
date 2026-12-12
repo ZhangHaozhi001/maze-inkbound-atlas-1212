@@ -505,7 +505,7 @@ function drawMessage(ctx, canvas, text) {
   ctx.strokeStyle = "#c9963f";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.roundRect(x, y, w, 42, 12);
+  if (ctx.roundRect) ctx.roundRect(x, y, w, 42, 12); else ctx.rect(x, y, w, 42);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = "#ffe9bb";

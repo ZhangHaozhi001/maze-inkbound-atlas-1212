@@ -85,3 +85,21 @@
 - Remaining shortfalls, honestly: fog is still dark by design
   (the lantern is the game), the player figure is small on the
   largest charts, and no screenshot can prove movement feel.
+
+## Round 6 — independent audit fixes
+- A separate audit ran the game headlessly (desktop and mobile),
+  simulated 2,000 seeds x 5 levels, and found real faults. Fixed:
+  shades no longer hunt before the first step and only track the
+  lantern within six cells; click-to-route now refuses uncharted
+  tiles, so the fog and the filling chart mean something again;
+  par seconds tightened from 0.42 to 0.32 per step so three stars
+  must be earned; the clock can no longer print 0:60.0; the
+  restart button obeys the same guard as the R key; screenshot
+  staging no longer writes best times; mobile layout no longer
+  clips the board top, the canvas owns its touch gestures, and
+  the message banner survives browsers without roundRect.
+- Screenshots re-taken after the par change so every number on
+  screen matches the shipped code.
+- Still short, honestly: touch players have no flare/chalk/pause
+  buttons yet, pausing does not freeze the flare wall-clock, and
+  adjacent cells can still be glimpsed through a wall.

@@ -49,7 +49,7 @@ const input = createInput(canvas, {
   onSwipe: (dir) => queueDirection(dir),
 });
 
-el("btn-restart").addEventListener("click", () => startLevel(run.levelIndex));
+el("btn-restart").addEventListener("click", () => { if (mode === "playing" || mode === "paused") startLevel(run.levelIndex); });
 el("btn-sound").addEventListener("click", () => toggleMute());
 
 function loadBest() {
@@ -159,7 +159,7 @@ function showWin() {
   const stars = starRating(run);
   const seconds = runSeconds(run);
   const previous = best[run.levelIndex];
-  if (!previous || seconds < previous.seconds) {
+  if (!SHOT && (!previous || seconds < previous.seconds)) {
     best[run.levelIndex] = { seconds: Math.round(seconds * 10) / 10, stars: Math.max(stars, previous?.stars || 0) };
     saveBest();
   }
@@ -194,6 +194,10 @@ function clickTile(px, py) {
   const tx = Math.floor((px - geo.ox) / geo.cell);
   const ty = Math.floor((py - geo.oy) / geo.cell);
   if (tx < 0 || ty < 0 || tx >= run.maze.cols || ty >= run.maze.rows) return;
+  if (!run.explored[ty * run.maze.cols + tx]) {
+    setMessage(run, "Uncharted — walk the lantern there first", clock(), 1.4);
+    return;
+  }
   const p = run.player;
   const from = p.moving ? { x: p.moving.toX, y: p.moving.toY } : { x: p.x, y: p.y };
   const path = findPath(run.maze, from.x, from.y, tx, ty);
@@ -346,7 +350,10 @@ function updateShades(dt) {
         const db = Math.hypot(b.x - run.player.px, b.y - run.player.py);
         return da - db;
       });
-      const choice = Math.random() < 0.62 ? pool[0] : pool[Math.floor(Math.random() * pool.length)];
+      const nearLantern = Math.hypot(shade.x - run.player.px, shade.y - run.player.py) <= 6;
+      const choice = nearLantern && Math.random() < 0.62
+        ? pool[0]
+        : pool[Math.floor(Math.random() * pool.length)];
       shade.fromX = shade.x;
       shade.fromY = shade.y;
       shade.targetX = choice.x;
@@ -383,8 +390,9 @@ function checkShadeTouch() {
 }
 
 function formatTime(seconds) {
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds - mins * 60;
+  const rounded = Math.round(seconds * 10) / 10;
+  const mins = Math.floor(rounded / 60);
+  const secs = rounded - mins * 60;
   return `${mins}:${secs.toFixed(1).padStart(4, "0")}`;
 }
 
@@ -450,7 +458,7 @@ function stageRun(levelIndex, fraction) {
     if (i > 0 && i % 17 === 0 && run.chalk.length < 4) run.chalk.push({ x: cell.x, y: cell.y });
   }
   run.steps = take;
-  run.elapsed = take * 0.42;
+  run.elapsed = take * 0.32;
   // A charted route ahead, drawn as the dotted gold thread.
   run.queue = tour.slice(take, take + 16);
   // Park a shade at the edge of the lantern light for the portrait.
@@ -510,8 +518,10 @@ function frame(nowMs) {
   if (mode === "playing" && !SHOT) {
     if (started && !run.finished) run.elapsed += dt;
     updatePlayer(dt);
-    updateShades(dt);
-    checkShadeTouch();
+    if (started) {
+      updateShades(dt);
+      checkShadeTouch();
+    }
     visibilityTimer -= dt;
     if (visibilityTimer <= 0) {
       visibilityTimer = 0.08;

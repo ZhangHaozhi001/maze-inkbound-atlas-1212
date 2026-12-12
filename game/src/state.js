@@ -153,7 +153,7 @@ function computePar(maze, start, keys, gate) {
   }
   const field = distanceField(maze, at.x, at.y);
   total += field[cellIndex(maze.cols, gate.x, gate.y)];
-  return { steps: total, seconds: Math.round(total * 0.42) };
+  return { steps: total, seconds: Math.round(total * 0.32) };
 }
 
 export function gateUnlocked(run) {
